@@ -16,6 +16,7 @@ public class ReelController : MonoBehaviour
     [SerializeField] private RectTransform reelContent;
     [SerializeField] private ReelSymbol symbolPrefab;
     [SerializeField] private List<SymbolVisual> symbolVisuals;
+    [SerializeField] private ReelAnimator reelAnimator;
 
     [Header("Settings")]
     [SerializeField] private int symbolCount = 15;
@@ -86,6 +87,10 @@ public class ReelController : MonoBehaviour
         SymbolType result,
         System.Action onComplete)
     {
+        // Play spin visual effect
+        if (reelAnimator != null)
+            reelAnimator.PlaySpinEffect();
+
         float elapsed = 0f;
         float distance = 0f;
 
@@ -165,6 +170,10 @@ public class ReelController : MonoBehaviour
 
         // Display the actual RNG-selected result in the center.
         symbols[symbolCount / 2].SetSymbol(GetSprite(result));
+
+        // Play stop visual effect
+        if (reelAnimator != null)
+            reelAnimator.PlayStopEffect();
 
         spinCoroutine = null;
 
