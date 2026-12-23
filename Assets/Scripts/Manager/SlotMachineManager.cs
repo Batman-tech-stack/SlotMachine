@@ -15,6 +15,11 @@ public class SlotMachineManager : MonoBehaviour
     // Called by the Spin Button
     public void RequestSpin()
     {
+        if (gameStateManager.CurrentState == GameState.Result)
+        {
+            ResetGameState();
+        }
+
         // Prevent duplicate spins
         if (!gameStateManager.IsIdle())
         {
