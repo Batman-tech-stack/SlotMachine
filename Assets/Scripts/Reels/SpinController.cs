@@ -12,7 +12,6 @@ public class SpinController : MonoBehaviour
         int betAmount,
         Action<SpinResult> onCompleted)
     {
-        // Simulate reel spinning duration
         yield return new WaitForSeconds(spinDuration);
 
         // Generate three random symbols
@@ -26,22 +25,23 @@ public class SpinController : MonoBehaviour
             reel2.symbolType == reel3.symbolType;
 
         int multiplier = isWin ? reel1.payoutMultiplier : 0;
-
         int payout = betAmount * multiplier;
 
-        // Create spin result
+        // Store symbols in array
         SpinResult result = new SpinResult
         {
-            reel1Symbol = reel1.symbolType,
-            reel2Symbol = reel2.symbolType,
-            reel3Symbol = reel3.symbolType,
+            symbols = new SymbolType[]
+            {
+                reel1.symbolType,
+                reel2.symbolType,
+                reel3.symbolType
+            },
 
             isWin = isWin,
             payoutMultiplier = multiplier,
             payoutAmount = payout
         };
 
-        // Notify manager
         onCompleted?.Invoke(result);
     }
 
