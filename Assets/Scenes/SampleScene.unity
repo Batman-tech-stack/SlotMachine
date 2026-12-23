@@ -148,7 +148,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8a61287b5d7118b43b7460e8fc16013d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpinController
-  symbolDatabase: {fileID: 0}
+  symbolDatabase: {fileID: 11400000, guid: 0d1d4fd5f64488f46a0337173ab624ff, type: 2}
   spinDuration: 2
 --- !u!4 &170345205
 Transform:
