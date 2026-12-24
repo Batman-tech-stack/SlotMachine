@@ -1,6 +1,6 @@
 # 🎰 Slot Machine Game – Unity
 
-## 📌 Overview
+## 📌 Game Overview
 
 A 2D Slot Machine Game developed in Unity using C# as part of a game development assignment. The project focuses on implementing a modular, data-driven slot machine system with structured code architecture, randomized outcomes, reel animations, and wallet management.
 
@@ -48,27 +48,26 @@ The game features three spinning reels, configurable symbol probabilities, betti
 - Added an interactive spin button.
 - Configured UI feedback for game results.
 
+## ✨ Bonus Features
+
+No additional bonus features have been implemented. The project focuses on delivering the core slot machine functionality with modular architecture and clean gameplay systems.
+
 ## 📁 Project Structure
 
 The project follows a modular folder structure to maintain separation of concerns and make future development easier.
 
 ```text
 Assets/
-├── Animations/
 ├── Prefabs/
 ├── Scenes/
-├── Scripts/
-│   ├── Core/
-│   ├── Data/
-│   ├── Managers/
-│   ├── Reels/
-│   └── UI/
 ├── ScriptableObjects/
+├── Scripts/
+├── Settings/
 ├── Sprites/
-└── UI/
+└── TextMesh Pro/
 ```
 
-## 🧠 Development Approach
+## 🧠 Thought Process & Development Approach
 
 The project was developed in phases, starting with the foundational data architecture before moving into the core gameplay systems.
 
@@ -84,21 +83,24 @@ The main development focus was to keep gameplay logic independent from visual pr
 ## ▶️ How to Run
 
 ### Run Through Unity
+
 1. Clone or download this repository.
 2. Open the project using Unity Hub.
 3. Open the main game scene.
 4. Press Play in the Unity Editor.
 
 ### Run the WebGL Build
-1. Open the WebGL build using the provided hosting link.
-2. Wait for the game to load.
-3. Use the betting controls to select your bet.
-4. Press the Spin button to start the reels.
-5. Match all three symbols to achieve a winning combination.
 
-*Note: WebGL builds should be hosted on a compatible web server rather than opened directly from the local file system.*
+1. Open the provided WebGL hosting link.
+2. Wait for the game to finish loading.
+3. Use the Bet Increase and Bet Decrease buttons to select your bet.
+4. Click the Spin button to start the reels.
+5. Wait for all three reels to stop.
+6. Check the result to see whether you have won a payout.
 
-## ✨ Future Improvements
+**Note:** The WebGL build must be hosted on a compatible web server. Opening the build directly from the local file system may not work.
+
+## 🚀 Future Improvements
 
 - Additional symbol types and winning combinations.
 - Bonus rounds and special symbols.
