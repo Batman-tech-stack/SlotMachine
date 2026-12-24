@@ -1,4 +1,4 @@
-
+using System.Collections;
 using UnityEngine;
 using System;
 
@@ -9,6 +9,7 @@ public class SlotMachineManager : MonoBehaviour
     [SerializeField] private BetManager betManager;
     [SerializeField] private SpinController spinController;
     [SerializeField] private GameStateManager gameStateManager;
+    [SerializeField] private ReelManager reelManager;
 
     public event Action<SpinResult> OnSpinFinished;
 
@@ -54,9 +55,31 @@ public class SlotMachineManager : MonoBehaviour
             return;
         }
 
-        // Start spin coroutine
-        StartCoroutine(
-            spinController.ExecuteSpin(bet, HandleSpinResult)
+        // Start complete spin sequence
+        StartCoroutine(RunSpin(bet));
+    }
+
+    private IEnumerator RunSpin(int bet)
+    {
+        SpinResult result = default;
+        bool resultReceived = false;
+
+        yield return StartCoroutine(
+            spinController.ExecuteSpin(bet, r =>
+            {
+                result = r;
+                resultReceived = true;
+            })
+        );
+
+        if (!resultReceived)
+            yield break;
+
+        yield return StartCoroutine(
+            reelManager.PlaySpin(result.symbols, () =>
+            {
+                HandleSpinResult(result);
+            })
         );
     }
 

@@ -12,4 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 71f4059a09bb89842aa56b2cef8286e3, type: 3}
   m_Name: SlotMachineSymbolDatabase
   m_EditorClassIdentifier: Assembly-CSharp::SymbolDatabase
-  symbols: []
+  symbols:
+  - {fileID: 11400000, guid: 0f71f9c284f6a684a8939bd79c76a3b3, type: 2}
+  - {fileID: 11400000, guid: c64a3085640c46243a8d3699f605036a, type: 2}
+  - {fileID: 11400000, guid: a0075c38699d26a468fa5cfb271495e1, type: 2}
+  - {fileID: 11400000, guid: 57f52ff7817cd9a42b26ac6029d926b5, type: 2}

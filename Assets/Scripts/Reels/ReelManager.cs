@@ -9,6 +9,7 @@ public class ReelManager : MonoBehaviour
     [SerializeField] private ReelController[] reels;
 
     [Header("Settings")]
+    [SerializeField] private float spinUpTime = 2f;
     [SerializeField] private float stopDelay = 0.5f;
 
     public IEnumerator PlaySpin(
@@ -21,16 +22,30 @@ public class ReelManager : MonoBehaviour
             yield break;
         }
 
+        // Start all reels simultaneously
+        foreach (ReelController reel in reels)
+        {
+            reel.StartSpin();
+        }
+
+        // Allow all reels to spin together
+        yield return new WaitForSeconds(spinUpTime);
+
+        // Stop reels one by one
         for (int i = 0; i < reels.Length; i++)
         {
             yield return StartCoroutine(
-                reels[i].Spin(results[i])
+                reels[i].StopAtResult(results[i])
             );
 
+            // Delay before stopping the next reel
             if (i < reels.Length - 1)
+            {
                 yield return new WaitForSeconds(stopDelay);
+            }
         }
 
+        // All reels have stopped
         onComplete?.Invoke();
     }
 }

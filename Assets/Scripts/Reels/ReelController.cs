@@ -26,7 +26,10 @@ public class ReelController : MonoBehaviour
     [SerializeField] private float maxSpeed = 1200f;
 
     private List<ReelSymbol> symbols = new List<ReelSymbol>();
+
     private Coroutine spinCoroutine;
+    private float currentSpeed;
+    private bool isSpinning;
 
     private void Start()
     {
@@ -47,7 +50,6 @@ public class ReelController : MonoBehaviour
             );
 
             symbols.Add(symbol);
-
             SetRandomSymbol(symbol);
         }
     }
@@ -69,114 +71,161 @@ public class ReelController : MonoBehaviour
         return null;
     }
 
-    public IEnumerator Spin(SymbolType result)
+    // Starts reel spinning
+    public void StartSpin()
     {
         if (spinCoroutine != null)
             StopCoroutine(spinCoroutine);
 
-        bool completed = false;
+        currentSpeed = 0f;
+        isSpinning = true;
 
-        spinCoroutine = StartCoroutine(
-            SpinRoutine(result, () => completed = true)
-        );
-
-        yield return new WaitUntil(() => completed);
-    }
-
-    private IEnumerator SpinRoutine(
-        SymbolType result,
-        System.Action onComplete)
-    {
-        // Play spin visual effect
         if (reelAnimator != null)
             reelAnimator.PlaySpinEffect();
 
-        float elapsed = 0f;
-        float distance = 0f;
+        spinCoroutine = StartCoroutine(SpinMovement());
+    }
 
-        float acceleration = Mathf.Max(0.01f, accelerationTime);
-        float deceleration = Mathf.Max(0.01f, spinDuration - acceleration);
+    // Accelerate once, then maintain constant speed
+    private IEnumerator SpinMovement()
+    {
+        float timer = 0f;
 
-        while (elapsed < spinDuration)
+        while (timer < accelerationTime)
         {
-            elapsed += Time.deltaTime;
+            timer += Time.deltaTime;
 
-            float speed;
+            float t = Mathf.Clamp01(timer / accelerationTime);
 
-            if (elapsed < acceleration)
-            {
-                speed = Mathf.Lerp(
-                    0f,
-                    maxSpeed,
-                    Mathf.SmoothStep(0f, 1f, elapsed / acceleration)
-                );
-            }
-            else
-            {
-                float t = Mathf.Clamp01(
-                    (elapsed - acceleration) / deceleration
-                );
+            currentSpeed = Mathf.Lerp(
+                0f,
+                maxSpeed,
+                Mathf.SmoothStep(0f, 1f, t)
+            );
 
-                speed = Mathf.Lerp(
-                    maxSpeed,
-                    0f,
-                    Mathf.SmoothStep(0f, 1f, t)
-                );
-            }
-
-            float movement = speed * Time.deltaTime;
-
-            distance += movement;
-
-            reelContent.anchoredPosition +=
-                Vector2.up * movement;
-
-            float boundary = symbolHeight * 2f;
-            float totalHeight = symbolCount * symbolHeight;
-
-            foreach (ReelSymbol symbol in symbols)
-            {
-                RectTransform rect =
-                    symbol.GetComponent<RectTransform>();
-
-                if (rect.anchoredPosition.y +
-                    reelContent.anchoredPosition.y > boundary)
-                {
-                    rect.anchoredPosition -=
-                        Vector2.up * totalHeight;
-
-                    SetRandomSymbol(symbol);
-                }
-            }
+            MoveReel();
 
             yield return null;
         }
 
-        // Reset the strip after spinning.
-        reelContent.anchoredPosition = Vector2.zero;
+        currentSpeed = maxSpeed;
 
-        for (int i = 0; i < symbols.Count; i++)
+        while (isSpinning)
         {
-            RectTransform rect =
-                symbols[i].GetComponent<RectTransform>();
+            MoveReel();
+            yield return null;
+        }
+    }
 
-            rect.anchoredPosition = new Vector2(
-                0,
-                (symbolCount / 2 - i) * symbolHeight
-            );
+    // Moves symbols downward
+    private void MoveReel()
+    {
+        float movement = currentSpeed * Time.deltaTime;
 
-            SetRandomSymbol(symbols[i]);
+        reelContent.anchoredPosition += Vector2.down * movement;
+
+        float boundary = symbolHeight * 2f;
+        float totalHeight = symbolCount * symbolHeight;
+
+        foreach (ReelSymbol symbol in symbols)
+        {
+            RectTransform rect = symbol.GetComponent<RectTransform>();
+
+            if (rect.anchoredPosition.y +
+                reelContent.anchoredPosition.y < -boundary)
+            {
+                rect.anchoredPosition += Vector2.up * totalHeight;
+                SetRandomSymbol(symbol);
+            }
+        }
+    }
+
+    // Decelerates and stops at the selected RNG result
+
+    public IEnumerator StopAtResult(SymbolType result)
+    {
+        if (!isSpinning)
+            yield break;
+
+        // Stop continuous spinning
+        if (spinCoroutine != null)
+        {
+            StopCoroutine(spinCoroutine);
+            spinCoroutine = null;
         }
 
-        // Display the actual RNG-selected result in the center.
-        symbols[symbolCount / 2].SetSymbol(GetSprite(result));
+        // Find a symbol above the center that will land on the center
+        ReelSymbol targetSymbol = null;
+        float targetDistance = float.MaxValue;
 
-        // Play stop visual effect
+        foreach (ReelSymbol symbol in symbols)
+        {
+            RectTransform rect = symbol.GetComponent<RectTransform>();
+
+            float worldY = rect.anchoredPosition.y +
+                           reelContent.anchoredPosition.y;
+
+            if (worldY >= symbolHeight * 4f &&
+                worldY < targetDistance)
+            {
+                targetDistance = worldY;
+                targetSymbol = symbol;
+            }
+        }
+
+        if (targetSymbol == null)
+        {
+            Debug.LogError("Could not find target symbol!");
+            isSpinning = false;
+            yield break;
+        }
+
+        // Set the RNG result on the upcoming symbol
+        targetSymbol.SetSymbol(GetSprite(result));
+
+        float startSpeed = currentSpeed;
+
+        // Calculate stopping time based on distance and speed
+        float stopTime = startSpeed > 0.01f
+            ? (2f * targetDistance) / startSpeed
+            : 0.1f;
+
+        float timer = 0f;
+
+        // Gradually decelerate while moving downward
+        while (timer < stopTime)
+        {
+            timer += Time.deltaTime;
+
+            float t = Mathf.Clamp01(timer / stopTime);
+
+            currentSpeed = Mathf.Lerp(
+                startSpeed,
+                0f,
+                Mathf.SmoothStep(0f, 1f, t)
+            );
+
+            MoveReel();
+
+            yield return null;
+        }
+
+        // Precisely align the selected symbol with the center
+        RectTransform targetRect =
+            targetSymbol.GetComponent<RectTransform>();
+
+        reelContent.anchoredPosition = new Vector2(
+            reelContent.anchoredPosition.x,
+            -targetRect.anchoredPosition.y
+        );
+
+        isSpinning = false;
+        currentSpeed = 0f;
+
         if (reelAnimator != null)
             reelAnimator.PlayStopEffect();
 
         spinCoroutine = null;
-
-        onComplete?.Invoke();
     }
+
 }
