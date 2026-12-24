@@ -9,12 +9,14 @@ public class BetManager : MonoBehaviour
     [SerializeField] private int betStep = 10;
 
     public int CurrentBet { get; private set; }
+    public bool HasSelectedBet { get; private set; }
 
     public event Action<int> OnBetChanged;
 
     private void Awake()
     {
         CurrentBet = minimumBet;
+        HasSelectedBet = false;
     }
 
     public void IncreaseBet()
@@ -33,10 +35,16 @@ public class BetManager : MonoBehaviour
             return false;
 
         CurrentBet = amount;
+        HasSelectedBet = true;
 
         OnBetChanged?.Invoke(CurrentBet);
 
         return true;
+    }
+
+    public void ClearBetSelection()
+    {
+        HasSelectedBet = false;
     }
 
     public bool ValidateBet(int amount)

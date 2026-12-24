@@ -1,3 +1,4 @@
+
 using System.Collections;
 using UnityEngine;
 using System;
@@ -28,6 +29,13 @@ public class SlotMachineManager : MonoBehaviour
             return;
         }
 
+        // Require bet selection
+        if (!betManager.HasSelectedBet)
+        {
+            Debug.LogWarning("Please select a bet before spinning!");
+            return;
+        }
+
         int bet = betManager.CurrentBet;
 
         // Validate bet
@@ -54,6 +62,9 @@ public class SlotMachineManager : MonoBehaviour
             walletManager.AddFunds(bet);
             return;
         }
+
+        // Consume bet selection
+        betManager.ClearBetSelection();
 
         // Start complete spin sequence
         StartCoroutine(RunSpin(bet));
